@@ -220,6 +220,4 @@ The project includes tests for prediction and intervention workflows. Additional
 - Adaptive budget allocation using multi-armed bandits.
 - Real-time SHAP dependency graphs in the dashboard.
 
-## Attribution and licensing
 
-This portfolio adaptation retains the supplied implementation and assets. The supplied README indicated MIT licensing, but the archive did not contain a standalone licence or copyright notice. Confirm redistribution permission and preserve any required original notices before publishing the repository.
