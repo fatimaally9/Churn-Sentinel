@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic
+openai
+pandas
+numpy
+scikit-learn
+streamlit
+plotly
+python-jose
+passlib
+sqlalchemy
+python-dotenv
+httpx
+pytest
+faker

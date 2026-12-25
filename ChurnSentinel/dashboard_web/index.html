@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChurnSentry | Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Additional Utility Classes for new contents */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 24px; }
+        .integration-card { display: flex; align-items: center; justify-content: space-between; padding: 20px; border: 1px solid var(--border); border-radius: 8px; }
+        .integration-info { display: flex; align-items: center; gap: 16px; }
+        .integration-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--hover); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .status-badge.active { background: #Edfdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .status-badge.inactive { background: var(--hover); color: var(--text-muted); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px;}
+        .form-group input:focus { outline: none; border-color: var(--black); }
+        .timeline-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+        .timeline-time { width: 80px; font-weight: 600; color: var(--text-muted); font-size: 12px; }
+        .timeline-content { flex: 1; }
+        .timeline-content h4 { font-size: 14px; margin-bottom: 4px; }
+        .timeline-content p { font-size: 13px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="ChurnSentry Logo" class="brand-logo">
+                <h2 class="brand-name">ChurnSentry</h2>
+            </div>
+            
+            <div class="nav-section">
+                <p class="nav-label">Analytics</p>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-tab="overview">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        Overview
+                    </a>
+                    <a href="#" class="nav-item" data-tab="customers">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Customer Network
+                    </a>
+                    <a href="#" class="nav-item" data-tab="segments">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                        Risk Segments
+                    </a>
+                </nav>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-label">Orchestration</p>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item" data-tab="campaigns">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Campaigns
+                    </a>
+                    <a href="#" class="nav-item" data-tab="scheduler">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Intervention Scheduler
+                    </a>
+                </nav>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-label">System</p>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item" data-tab="integrations">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        Integrations
+                    </a>
+                    <a href="#" class="nav-item" data-tab="accuracy">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Model Accuracy
+                    </a>
+                    <a href="#" class="nav-item" data-tab="settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Settings
+                    </a>
+                </nav>
+            </div>
+
+            <div class="user-profile-bottom">
+                <img src="https://i.pravatar.cc/150?img=68" alt="User">
+                <div class="user-info">
+                    <span class="user-name">Admin User</span>
+                    <span class="user-role">Enterprise Account</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="breadcrumbs">
+                    <span>ChurnSentry</span> / <strong id="current-page">Overview</strong>
+                </div>
+                <div class="top-actions">
+                    <div class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" placeholder="Search data...">
+                        <span class="kbd">⌘K</span>
+                    </div>
+                    <button class="btn btn-outline">Export</button>
+                    <button class="btn btn-black">New Campaign</button>
+                </div>
+            </header>
+
+            <div class="scroll-area">
+                
+                <!-- TAB: OVERVIEW -->
+                <div class="tab-content active" id="tab-overview">
+                    <div class="kpi-grid">
+                        <div class="card">
+                            <p class="card-label">Customers at Risk</p>
+                            <h2>1,247</h2>
+                            <span class="badge diff positive">+4.2% from last week</span>
+                        </div>
+                        <div class="card">
+                            <p class="card-label">Revenue at Risk</p>
+                            <h2>$184,300</h2>
+                            <span class="badge diff positive">+2.1% from last week</span>
+                        </div>
+                        <div class="card">
+                            <p class="card-label">Avg. Churn Probability</p>
+                            <h2>34.7%</h2>
+                            <span class="badge diff negative">-1.4% from last week</span>
+                        </div>
+                        <div class="card invert">
+                            <p class="card-label">Interventions Generated</p>
+                            <h2>89</h2>
+                            <span>Ready to execute.</span>
+                        </div>
+                    </div>
+
+                    <div class="main-chart-section">
+                        <div class="card chart-large">
+                            <div class="card-header-flex">
+                                <h3>Risk Projection & Historical Volatility</h3>
+                                <button class="btn-sm">Filter: Last 12 Months</button>
+                            </div>
+                            <div class="chart-illustration">
+                                <img src="assets/overview.png" alt="Data Visualization" style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #E2E8F0;">
+                            </div>
+                        </div>
+                        <div class="card chart-side">
+                            <h3>Segment Focus</h3>
+                            <div class="canvas-wrap">
+                                <canvas id="donutChart"></canvas>
+                            </div>
+                            <ul class="data-list-min">
+                                <li><strong>31%</strong> Loyal</li>
+                                <li><strong>28%</strong> At Risk</li>
+                                <li><strong>23%</strong> Champions</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card table-card">
+                        <div class="card-header-flex">
+                            <h3>Recent High-Touch Flagged Accounts</h3>
+                            <button class="btn-sm">Download CSV</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Customer ID</th><th>Tenure</th><th>Segment</th><th>Risk Score</th><th>Est. LTV Loss</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="id-cell">CUST-9011</td><td>14 mo</td><td>SaaS Pro</td><td><span class="risk high">0.89</span></td><td>$4,200</td><td><button class="btn-link">Review</button></td></tr>
+                                <tr><td class="id-cell">CUST-4422</td><td>5 mo</td><td>Retail Base</td><td><span class="risk med">0.65</span></td><td>$1,100</td><td><button class="btn-link">Review</button></td></tr>
+                                <tr><td class="id-cell">CUST-8199</td><td>24 mo</td><td>SaaS Pro</td><td><span class="risk high">0.92</span></td><td>$12,050</td><td><button class="btn-link">Review</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: CUSTOMERS -->
+                <div class="tab-content" id="tab-customers">
+                    <div class="card">
+                        <div class="card-header-flex">
+                            <h3>Customer Network Intelligence</h3>
+                            <div class="search-wrap" style="width: 300px; background: #F9FAFB;">
+                                <input type="text" placeholder="Lookup Customer UUID...">
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); margin-top: 16px;">Telemetry feeds populate dynamically when an individual ID search is triggered. Select an ID from the Overview Tab to trace events.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: SEGMENTS -->
+                <div class="tab-content" id="tab-segments">
+                    <div class="card-header-flex" style="margin-bottom: 24px;">
+                        <h2>Risk Segments Dictionary</h2>
+                        <button class="btn btn-black">Create Custom Segment</button>
+                    </div>
+                    <div class="grid-3">
+                        <div class="card">
+                            <h3 style="margin-bottom: 8px;">At Risk <span class="badge diff positive" style="float: right;">High Priority</span></h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">Users exhibiting behavior typical of churner profiles. Multiple payment delays or high support load.</p>
+                            <h2>3,401 <span>Users</span></h2>
+                            <p style="margin-top: 16px;"><button class="btn-link">View Cohort →</button></p>
+                        </div>
+                        <div class="card">
+                            <h3 style="margin-bottom: 8px;">Loyal <span class="badge diff" style="float: right;">Stable</span></h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">Long-standing customers consistently engaging with the core product loop without issues.</p>
+                            <h2>8,192 <span>Users</span></h2>
+                            <p style="margin-top: 16px;"><button class="btn-link">View Cohort →</button></p>
+                        </div>
+                        <div class="card">
+                            <h3 style="margin-bottom: 8px;">New <span class="badge diff" style="float: right;">Evaluating</span></h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">Onboarded within the last 90 days. High potential for early-stage churn if unstructured.</p>
+                            <h2>1,220 <span>Users</span></h2>
+                            <p style="margin-top: 16px;"><button class="btn-link">View Cohort →</button></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CAMPAIGNS -->
+                <div class="tab-content" id="tab-campaigns">
+                    <div class="card-header-flex" style="margin-bottom: 24px;">
+                        <h2>Active Campaigns</h2>
+                        <button class="btn btn-black">Launch Campaign</button>
+                    </div>
+                    <div class="card table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Campaign Name</th><th>Target Segment</th><th>Budget</th><th>Intercepts</th><th>Status</th><th>ROI</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Q3 Save - SaaS</strong></td><td>At Risk</td><td>$5,000</td><td>428</td><td><span class="status-badge active">Running</span></td><td>+14%</td></tr>
+                                <tr><td><strong>New User Nurture</strong></td><td>New</td><td>$1,200</td><td>1,055</td><td><span class="status-badge active">Running</span></td><td>Pending</td></tr>
+                                <tr><td><strong>Winback Q2</strong></td><td>Lost</td><td>$15,000</td><td>3,400</td><td><span class="status-badge inactive">Ended</span></td><td>+3.8%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: SCHEDULER -->
+                <div class="tab-content" id="tab-scheduler">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>Execution Timeline (Today)</h3>
+                            <div style="margin-top: 24px;">
+                                <div class="timeline-item">
+                                    <div class="timeline-time">09:00 AM</div>
+                                    <div class="timeline-content"><h4>Batch Inference Job</h4><p>Scored 10,240 records across database.</p></div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time">10:30 AM</div>
+                                    <div class="timeline-content"><h4>Email Nurture Broadcast</h4><p>Delivered 1,024 retention emails to 'At Risk' users via SendGrid.</p></div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time">02:00 PM</div>
+                                    <div class="timeline-content"><h4>High-touch SMS Sync</h4><p>Scheduled SMS deliveries for critical cohorts.</p></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card invert" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                            <h3>Pause Automation Routine</h3>
+                            <p style="color: #A1A1AA; max-width: 300px; margin: 16px 0;">Halt all outbound operations globally in case of an emergency CRM desync.</p>
+                            <button class="btn btn-outline" style="background:transparent; color:white; border-color:white;">HALT SCHEDULER</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: INTEGRATIONS -->
+                <div class="tab-content" id="tab-integrations">
+                    <div class="card-header-flex" style="margin-bottom: 24px;">
+                        <h2>CRM & Routing Integrations</h2>
+                        <button class="btn btn-black">Add Connection</button>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card integration-card">
+                            <div class="integration-info">
+                                <div class="integration-icon">SF</div>
+                                <div><h4 style="margin-bottom:4px;">Salesforce API</h4><p class="nav-label" style="margin:0;">Primary Data Sync</p></div>
+                            </div>
+                            <span class="status-badge active">Connected</span>
+                        </div>
+                        <div class="card integration-card">
+                            <div class="integration-info">
+                                <div class="integration-icon">SG</div>
+                                <div><h4 style="margin-bottom:4px;">SendGrid</h4><p class="nav-label" style="margin:0;">Email Action Hub</p></div>
+                            </div>
+                            <span class="status-badge active">Connected</span>
+                        </div>
+                        <div class="card integration-card">
+                            <div class="integration-info">
+                                <div class="integration-icon">TW</div>
+                                <div><h4 style="margin-bottom:4px;">Twilio</h4><p class="nav-label" style="margin:0;">SMS Action Hub</p></div>
+                            </div>
+                            <button class="btn-sm">Connect</button>
+                        </div>
+                        <div class="card integration-card">
+                            <div class="integration-info">
+                                <div class="integration-icon" style="background: var(--black); color: var(--white);">WH</div>
+                                <div><h4 style="margin-bottom:4px;">Generic Webhook</h4><p class="nav-label" style="margin:0;">Custom Payloads</p></div>
+                            </div>
+                            <button class="btn-sm">Configure</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ACCURACY -->
+                <div class="tab-content" id="tab-accuracy">
+                    <div class="card-header-flex" style="margin-bottom: 24px;">
+                        <h2>Model Performance (Ensemble v2.3)</h2>
+                        <button class="btn btn-outline">Re-train Sequence</button>
+                    </div>
+                    <div class="grid-3" style="text-align: center;">
+                        <div class="card">
+                            <p class="nav-label" style="margin:0 0 12px 0;">AUC-ROC SCORE</p>
+                            <h2 style="margin:0;">0.891</h2>
+                        </div>
+                        <div class="card">
+                            <p class="nav-label" style="margin:0 0 12px 0;">Precision</p>
+                            <h2 style="margin:0;">0.84</h2>
+                        </div>
+                        <div class="card">
+                            <p class="nav-label" style="margin:0 0 12px 0;">Recall F-Optimized</p>
+                            <h2 style="margin:0;">0.79</h2>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Model Architecture Composition</h3>
+                        <p style="margin-top: 16px; color: var(--text-muted);">
+                        The active ChurnSentry engine is a robust Voting Classifier combining internal proprietary pipelines:<br><br>
+                        <strong>1. XGBoost (70% Weight)</strong> handles the extreme non-linearities in complex billing frequencies.<br>
+                        <strong>2. RandomForest (20% Weight)</strong> manages extreme cardinality features.<br>
+                        <strong>3. Logistic Regression (10% Weight)</strong> enforces linear guardrails to guarantee boundary smoothing.<br>
+                        <br>
+                        <em>Trained on 100,000 baseline records standardizing behavior from 2019 - 2023. Threshold bound firmly at `0.42` probability mass to prioritize false-positives defensively.</em>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TAB: SETTINGS -->
+                <div class="tab-content" id="tab-settings">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 style="margin-bottom: 24px;">General Configuration</h3>
+                            <div class="form-group"><label>Organization Name</label><input type="text" value="Enterprise Corp LLC"></div>
+                            <div class="form-group"><label>Support Email Boundary</label><input type="email" value="support@ent-corp.com"></div>
+                            <div class="form-group"><label>Timezone Handling</label><input type="text" value="UTC-0 (GMT)"></div>
+                            <button class="btn btn-black" style="margin-top: 16px;">Save Changes</button>
+                        </div>
+                        <div class="card">
+                            <h3 style="margin-bottom: 24px;">API & Security Secrets</h3>
+                            <div class="form-group">
+                                <label>OpenAI Model Binding Key</label>
+                                <input type="password" value="sk-xxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            <div class="form-group">
+                                <label>JWT Rotation Secret</label>
+                                <input type="password" value="****************">
+                            </div>
+                            <button class="btn btn-outline" style="margin-top: 16px;">Regenerate Keys</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
